@@ -159,8 +159,9 @@ Si prefieres laminar en la interfaz de Cura, guarda el G-code y envíalo con
 impresora arranque bien. El flujo sirve para **Cura 4.x y 5.x** (probado con
 CuraEngine 5.14): no importa la versión porque `xyzsend` solo lee G-code.
 Compruébalo antes de imprimir con `node tools/check-gcode.mjs pieza.gcode`.
-La guía completa, con el Start/End G-code listo para copiar y las notas sobre
-el AppImage de Cura 5.14 (necesita glibc ≥ 2.38), está en
+La guía completa, con el Start/End G-code listo para copiar, las notas sobre
+el AppImage de Cura 5.14 (necesita glibc ≥ 2.38) y el procedimiento probado para
+arrancarlo en Ubuntu 22.04, está en
 [docs/imprimir-desde-cura.md](docs/imprimir-desde-cura.md).
 
 ## Estructura del repositorio

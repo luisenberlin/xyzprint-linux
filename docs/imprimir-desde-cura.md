@@ -171,10 +171,10 @@ bloque está en *Preferences → Printers → Manage Printers → Machine Settin
 ## 4.1. Compatibilidad entre versiones de Cura
 
 El flujo **Cura → G-code → `xyzsend`** no depende de la versión: `xyzsend` solo
-lee texto G-code. Verificado con un G-code generado por **CuraEngine 5.14.0** y
-empaquetado con `xyzsend --dry-run`: marcadores `G21 ;`, `M108`, `M191` y `M82`
-presentes, `.3w` con CRC-32 válido. El bloque Start/End de esta guía sirve tal
-cual en Cura 5.x.
+lee texto G-code. Verificado con G-code de **CuraEngine 5.14.0**, tanto por CLI
+como guardado desde la propia GUI (*File → Save to Disk*), y empaquetado con
+`xyzsend --dry-run`: marcadores `G21 ;`, `M108`, `M191` y `M82` presentes, `.3w`
+con CRC-32 válido. El bloque Start/End de esta guía sirve tal cual en Cura 5.x.
 
 Antes de enviar cualquier G-code, sea de la versión que sea:
 
@@ -203,11 +203,85 @@ También están las opciones `--cura` y `--definitions`. Comprueba la versión c
 `CuraEngine --version`.
 
 **Atención con el AppImage de Cura 5.14**: su `CuraEngine` y su Python requieren
-**glibc ≥ 2.38**. En Ubuntu 22.04 (glibc 2.35) el AppImage no llega a abrir. En
-esta investigación se consiguió laminar usando el `CuraEngine` del AppImage con
-una glibc 2.44 aparte, pero no es un uso soportado. Si tu Cura 5.14 no arranca,
-usa un sistema con glibc nueva (Ubuntu 24.04+) o Cura 4.13/5.8 para generar el
-G-code: el resultado es igualmente válido para `xyzsend`.
+**glibc ≥ 2.38**, además de `OPENSSL_3.2.0` y `GLIBCXX_3.4.32`. En Ubuntu 22.04
+(glibc 2.35) el AppImage no abre tal cual. Lo normal es usar Ubuntu 24.04+ o
+Cura 4.13/5.8 para generar el G-code: el resultado es igualmente válido para
+`xyzsend`. Si necesitas la GUI de 5.14 en 22.04, abajo se describe la vía que
+funcionó aquí (no soportada por UltiMaker).
+
+### Arrancar la GUI de Cura 5.14 en Ubuntu 22.04 (avanzado, no soportado)
+
+Probado el 25-11-2026 en este equipo con el AppImage
+`UltiMaker-Cura-5.14.0-linux-X64.AppImage`. Los path son de ejemplo; ajústalos.
+
+1. Extrae el AppImage y una glibc nueva aparte (p. ej. `libc6_2.44-3_amd64.deb`):
+
+   ```sh
+   ./UltiMaker-Cura-5.14.0-linux-X64.AppImage --appimage-extract   # -> squashfs-root/
+   dpkg-deb -x libc6_2.44-3_amd64.deb /tmp/glibc
+   ```
+
+2. Arranca la GUI con el loader nuevo:
+
+   ```sh
+   G=/tmp/glibc
+   S=/tmp/squashfs-root
+   LIB="$G/usr/lib/x86_64-linux-gnu:$S:$S/runtime/compat:$S/usr/lib/x86_64-linux-gnu:$S/lib/x86_64-linux-gnu:$S/usr/lib"
+   env LD_LIBRARY_PATH="$LIB" GCONV_PATH="$G/usr/lib/x86_64-linux-gnu/gconv" \
+     QT_QPA_PLATFORM=xcb \
+     "$G/usr/lib64/ld-linux-x86-64.so.2" --library-path "$LIB" \
+     "$S/UltiMaker-Cura" /ruta/a/pieza.stl
+   ```
+
+3. El `CuraEngine` que lanza la GUI **no puede ser un script con
+   `#!/usr/bin/env`**: hereda `LD_LIBRARY_PATH` y falla con
+   `/usr/bin/env: symbol lookup error: ... __pointer_chk_guard, version GLIBC_PRIVATE`.
+   Renombra el ejecutable real a `CuraEngine.bin` y pon en su lugar un
+   lanzador estático que limpie esa variable:
+
+   ```c
+   /* launcher.c — gcc -static -O2 -o squashfs-root/CuraEngine launcher.c */
+   #include <stdlib.h>
+   #include <unistd.h>
+
+   int main(int argc, char **argv)
+   {
+       static const char *loader = "/tmp/glibc/usr/lib64/ld-linux-x86-64.so.2";
+       static const char *libpath =
+           "/tmp/glibc/usr/lib/x86_64-linux-gnu:"
+           "/tmp/squashfs-root:"
+           "/tmp/squashfs-root/runtime/compat:"
+           "/tmp/squashfs-root/usr/lib/x86_64-linux-gnu:"
+           "/tmp/squashfs-root/lib/x86_64-linux-gnu:"
+           "/tmp/squashfs-root/usr/lib";
+       static const char *engine = "/tmp/squashfs-root/CuraEngine.bin";
+
+       char *args[80];
+       int n = 0;
+       args[n++] = (char *)loader;
+       args[n++] = "--library-path";
+       args[n++] = (char *)libpath;
+       args[n++] = (char *)engine;
+       for (int i = 1; i < argc && n < 78; ++i)
+           args[n++] = argv[i];
+       args[n] = NULL;
+
+       setenv("GCONV_PATH", "/tmp/glibc/usr/lib/x86_64-linux-gnu/gconv", 1);
+       unsetenv("LD_LIBRARY_PATH");   // clave: no mezclar glibc 2.35 y 2.44
+       execv(loader, args);
+       return 127;
+   }
+   ```
+
+   Repite el paso 2 después. **`backend/location` en `cura.cfg` no sirve**: Cura
+   lo sobreescribe al arrancar; hay que sustituir el ejecutable en la copia
+   extraída.
+
+4. Resultado verificado: laminado desde la GUI con Ctrl+P (`Slicing took 1.08 s`,
+   49 capas, 370 s), G-code guardado con *File → Save to Disk* y validado con
+   `node tools/check-gcode.mjs` (`Cura_SteamEngine 5.14.0`, `Marlin`, 370 s) y
+   `xyzsend --dry-run -y` (`.3w` de 61.344 B, CRC-32 válido). No se lanzó
+   ninguna impresión real en esta prueba.
 
 ## 5. Qué hace `xyzsend` por dentro
 

@@ -7,6 +7,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Añadido
 - Captura del diálogo de Caja en los README en español e inglés.
 - Compatibilidad con Cura 5.x: validador `tools/check-gcode.mjs` y sección «Compatibilidad entre versiones de Cura» en la guía de Cura.
+- Guía: procedimiento probado para arrancar la GUI de Cura 5.14 en Ubuntu 22.04 con glibc nueva (lanzador estático para `CuraEngine`), con el resultado del laminado y la validación del G-code guardado desde la interfaz.
 - `check-gcode.mjs` y `check-profile.mjs` se incluyen en el paquete binario.
 
 ### Corregido

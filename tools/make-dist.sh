@@ -32,7 +32,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 VERSION="$(sed -n 's/^ *VERSION \([0-9][0-9.]*\).*/\1/p' "$ROOT/src/CMakeLists.txt" | head -1)"
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-0.1.1}"
 ARCH="$(uname -m)"
 NOMBRE="xyzprint-${VERSION}-linux-${ARCH}"
 STAGE="$ROOT/dist/$NOMBRE"

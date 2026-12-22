@@ -4,6 +4,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.1.1] - 2026-12-22
+
+### Cambiado
+- **Seguridad:** `xyzsend` sin terminal interactiva ya no asume `-y`; hay que indicarlo. El menú de Caja no imprime si no puede pedir confirmación y no pregunta dos veces.
+
+La etiqueta `v0.1.0` se movió el 2026-11-25 e incluye ya los cambios siguientes, que se publican formalmente en esta versión.
+
 ### Añadido
 - Captura del diálogo de Caja en los README en español e inglés.
 - Compatibilidad con Cura 5.x: validador `tools/check-gcode.mjs` y sección «Compatibilidad entre versiones de Cura» en la guía de Cura.
@@ -34,5 +41,6 @@ Primera versión publicada.
 ### Corregido
 - Los scripts de `tools/` no tenían permiso de ejecución en el repositorio (`./tools/install-local.sh` fallaba tras clonar).
 
-[Sin publicar]: https://github.com/luisenberlin/xyzprint-linux/compare/v0.1.0...HEAD
+[Sin publicar]: https://github.com/luisenberlin/xyzprint-linux/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/luisenberlin/xyzprint-linux/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/luisenberlin/xyzprint-linux/releases/tag/v0.1.0

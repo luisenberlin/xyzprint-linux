@@ -42,8 +42,8 @@ Fedora / Arch: equivalentes (`qt6-qtbase`, `qt6-qtserialport`, `openssl`,
 ## 2. Instalación desde un paquete
 
 ```sh
-tar xf xyzprint-0.1.0-linux-x86_64.tar.gz
-cd xyzprint-0.1.0-linux-x86_64
+tar xf xyzprint-0.1.1-linux-x86_64.tar.gz
+cd xyzprint-0.1.1-linux-x86_64
 ./tools/install-local.sh
 ```
 
@@ -120,7 +120,8 @@ Después, **botón derecho sobre un `.gcode` o `.3w` → "Imprimir en la da Vinc
 
 1. Muestra un diálogo con el nombre, el tamaño y el tiempo estimado (zenity).
 2. Si aceptas, abre una terminal con `xyzsend` para ver el progreso.
-3. Sin terminal disponible, imprime en segundo plano y avisa con `notify-send`.
+3. Sin terminal disponible, si ya has confirmado en el diálogo, imprime en segundo
+   plano y avisa con `notify-send`. Sin `zenity` ni terminal no imprime.
 
 Requisitos: `python3-caja` (ya viene en Ubuntu/MATE), `zenity` (opcional) y
 `xyzsend` instalado. Desinstalar: `./tools/install-caja.sh --uninstall`.
@@ -183,9 +184,9 @@ Luego *File → Save to Disk* y `xyzsend` sobre el `.gcode`.
 Salida en `dist/`:
 
 ```
-xyzprint-0.1.0-linux-x86_64/
-xyzprint-0.1.0-linux-x86_64.tar.gz
-xyzprint-0.1.0-linux-x86_64.tar.gz.sha256
+xyzprint-0.1.1-linux-x86_64/
+xyzprint-0.1.1-linux-x86_64.tar.gz
+xyzprint-0.1.1-linux-x86_64.tar.gz.sha256
 ```
 
 El script compila en Release, **ejecuta los tests** y solo empaqueta si pasan.
@@ -217,7 +218,7 @@ versión de Cura).
 ### Publicar
 
 ```sh
-sha256sum -c xyzprint-0.1.0-linux-x86_64.tar.gz.sha256
+sha256sum -c xyzprint-0.1.1-linux-x86_64.tar.gz.sha256
 ```
 
 Sube el `.tar.gz` y el `.sha256` a donde vayas a distribuirlo (GitHub Releases,
@@ -227,7 +228,7 @@ una carpeta compartida…). Antes de hacerlo público:
 - [x] Código propio, sin binarios, DLLs ni recursos del fabricante: el paquete
       público solo lleva `src/`, `docs/` y herramientas propias.
 - [ ] Probar en un equipo limpio (ver §8).
-- [ ] Etiquetar una versión (`git tag v0.1.0`) y adjuntar el `.tar.gz` y su
+- [ ] Etiquetar una versión (`git tag v0.1.1`) y adjuntar el `.tar.gz` y su
       `.sha256` a la release de GitHub.
 - [ ] No incluir `.3w` de ejemplo ni perfiles descifrados del fabricante.
 
@@ -236,8 +237,8 @@ una carpeta compartida…). Antes de hacerlo público:
 ```sh
 # 1. dependencias (§1)
 # 2. descomprimir e instalar
-tar xf xyzprint-0.1.0-linux-x86_64.tar.gz
-cd xyzprint-0.1.0-linux-x86_64 && ./tools/install-local.sh
+tar xf xyzprint-0.1.1-linux-x86_64.tar.gz
+cd xyzprint-0.1.1-linux-x86_64 && ./tools/install-local.sh
 
 # 3. sin impresora: valida el empaquetado y el CRC
 xyzsend --dry-run /ruta/pieza.gcode

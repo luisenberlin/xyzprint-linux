@@ -75,8 +75,8 @@ sudo apt install build-essential cmake ninja-build \
 Descarga el `.tar.gz` (y su `.sha256`) desde [Releases](https://github.com/luisenberlin/xyzprint-linux/releases):
 
 ```sh
-tar xf xyzprint-0.1.0-linux-x86_64.tar.gz
-cd xyzprint-0.1.0-linux-x86_64
+tar xf xyzprint-0.1.1-linux-x86_64.tar.gz
+cd xyzprint-0.1.1-linux-x86_64
 ./tools/install-local.sh
 ```
 
@@ -136,7 +136,8 @@ Notas de uso:
   «start».
 - Antes de subir, la impresora debe estar en reposo (`estado: 9511`). Al acabar
   un trabajo se queda en `9509` hasta que pulsas **OK** en el LCD.
-- `xyzsend` sin terminal interactiva (por ejemplo, desde Caja) asume `-y`.
+- Sin terminal interactiva, `xyzsend` no imprime salvo que se indique `-y`
+  (el menú de Caja lo añade después de que confirmes en el diálogo).
 
 ## Menú de Caja
 

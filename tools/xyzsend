@@ -190,7 +190,9 @@ if [[ "$ASSUME_YES" -eq 0 ]]; then
             *) echo "cancelado."; exit 1 ;;
         esac
     else
-        echo "sin terminal: se asume --yes (invocación desde el escritorio)"
+        echo "error: sin terminal no puedo pedir confirmación; la subida arranca la" >&2
+        echo "       impresora. Repite con -y si es lo que quieres." >&2
+        exit 1
     fi
 fi
 

@@ -111,9 +111,11 @@ def confirmar(ruta):
         return None
 
 
-def lanzar_en_terminal(terminal, xyzsend, ruta):
+def lanzar_en_terminal(terminal, xyzsend, ruta, confirmado):
     """Abre una terminal con xyzsend para ver el progreso."""
-    interna = '{} -- {}'.format(shlex.quote(xyzsend), shlex.quote(ruta))
+    # Si ya se confirmó en el diálogo, no se vuelve a preguntar; si no, pregunta xyzsend.
+    opciones = ' --yes' if confirmado else ''
+    interna = '{}{} -- {}'.format(shlex.quote(xyzsend), opciones, shlex.quote(ruta))
     guion = (interna + '; estado=$?; echo; '
              'if [ "$estado" -eq 0 ]; then echo "Impresión lanzada."; '
              'else echo "Falló (código $estado)."; fi; '
@@ -187,6 +189,10 @@ class XYZPrintMenu(GObject.GObject, Caja.MenuProvider):
 
         terminal = buscar_terminal()
         if terminal:
-            lanzar_en_terminal(terminal, xyzsend, ruta)
-        else:
+            lanzar_en_terminal(terminal, xyzsend, ruta, respuesta is True)
+        elif respuesta is True:
             lanzar_sin_terminal(xyzsend, ruta)
+        else:
+            # Ni diálogo ni terminal: no hay forma de confirmar, así que no se imprime.
+            subprocess.Popen(['notify-send', '-i', 'dialog-error', 'da Vinci',
+                              'No se imprime: instala zenity para poder confirmar.'])

@@ -14,7 +14,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(xyzprint-cli
-    VERSION 0.1.0
+    VERSION 0.1.1
     DESCRIPTION "CLI reconstruida para XYZprint (da Vinci 1.0 Pro)"
     LANGUAGES CXX)
 

@@ -63,8 +63,8 @@ sudo apt install build-essential cmake ninja-build \
 Download the `.tar.gz` (and its `.sha256`) from [Releases](https://github.com/luisenberlin/xyzprint-linux/releases):
 
 ```
-tar xf xyzprint-0.1.0-linux-x86_64.tar.gz
-cd xyzprint-0.1.0-linux-x86_64
+tar xf xyzprint-0.1.1-linux-x86_64.tar.gz
+cd xyzprint-0.1.1-linux-x86_64
 ./tools/install-local.sh
 ```
 
@@ -114,7 +114,8 @@ Notes:
 
 - The print **starts as soon as the upload finishes**; there is no separate "start" command.
 - The printer must be idle (`state: 9511`) before uploading. After a job it stays at `9509` until you press **OK** on the LCD.
-- Without an interactive terminal (e.g. from Caja) `xyzsend` assumes `-y`.
+- Without an interactive terminal, `xyzsend` does not print unless you pass `-y`
+  (the Caja menu adds it after you confirm in the dialog).
 
 ## Caja context menu
 

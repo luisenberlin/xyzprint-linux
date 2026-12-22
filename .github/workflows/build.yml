@@ -29,3 +29,6 @@ jobs:
 
       - name: Validar perfil
         run: node tools/check-profile.mjs
+
+      - name: Probar que no se imprime sin confirmación
+        run: python3 tools/test_seguridad.py
